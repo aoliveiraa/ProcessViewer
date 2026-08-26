@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Network Process Viewer</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family:
+        "Segoe UI",
+        Tahoma,
+        Geneva,
+        Verdana,
+        sans-serif;
+
+    background: #f5f7fb;
+    color: #2d3748;
+    padding: 30px;
+}
+
+.container {
+    max-width: 1800px;
+    margin: auto;
+}
+
+/* HEADER */
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.title-section h1 {
+    font-size: 32px;
+    color: #1e293b;
+}
+
+.title-section p {
+    color: #64748b;
+    margin-top: 5px;
+}
+
+/* UPLOAD */
+
+.upload-box {
+    background: white;
+    padding: 20px;
+    border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    margin-bottom: 20px;
+}
+
+input[type="file"] {
+    padding: 8px;
+}
+
+#fileName {
+    color: #64748b;
+    margin-left: 10px;
+}
+
+/* CARDS */
+
+.stats {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.card {
+    background: white;
+    flex: 1;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.06);
+}
+
+.card-title {
+    color: #64748b;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.card-value {
+    font-size: 34px;
+    font-weight: 700;
+    margin-top: 10px;
+    color: #1976d2;
+}
+
+/* FILTERS */
+
+.filters {
+    background: white;
+    padding: 16px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.06);
+}
+
+.filters input {
+    width: 350px;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #dbe2ea;
+}
+
+/* TABLE */
+
+.table-container {
+    background: white;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,.06);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+thead {
+    background: #1976d2;
+}
+
+th {
+    color: white;
+    padding: 16px;
+    text-align: left;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+}
+
+th:hover {
+    background: #1565c0;
+}
+
+td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #edf2f7;
+}
+
+tr:hover {
+    background: #f8fafc;
+}
+
+/* COLUNAS ESPECIAIS */
+
+.pid-cell {
+    font-weight: 600;
+}
+
+.memory-cell {
+    color: #2563eb;
+    font-weight: 600;
+}
+
+.cpu-cell {
+    color: #7c3aed;
+    font-weight: 600;
+}
+
+/* RUNNING */
+
+.running-cell {
+    max-width: 700px;
+    white-space: normal;
+    line-height: 1.4;
+}
+
+/* RESPONSIVO */
+
+@media (max-width: 1200px) {
+
+    .stats {
+        flex-direction: column;
+    }
+
+}
+
+.badge {
+
+    display: inline-block;
+
+    background: #e3f2fd;
+
+    color: #1565c0;
+
+    padding: 4px 10px;
+
+    border-radius: 20px;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    margin: 2px;
+
+    border: 1px solid #bbdefb;
+
+}
+
+.running-cell {
+
+    max-width: 600px;
+
+    line-height: 2;
+
+}
+
+#exportBtn {
+
+    background: #16a34a;
+    color: white;
+
+    border: none;
+
+    padding: 10px 18px;
+
+    border-radius: 8px;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: .2s;
+
+}
+
+#exportBtn:hover {
+
+    background: #15803d;
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <div class="title-section">
+            <h1>Network Process Viewer</h1>
+            <p>Visualizador de Processes Network JSON</p>
+        </div>
+
+    </div>
+
+    <div class="upload-box">
+
+        <input type="file"
+               id="jsonFile"
+               accept=".json">
+
+        <span id="fileName"></span>
+
+    </div>
+
+    <div style="margin-bottom:20px;">
+
+    <button id="exportBtn">
+        📥 Export CSV
+    </button>
+
+</div>
+
+    <div class="stats">
+
+        <div class="card">
+            <div class="card-title">Instâncias</div>
+            <div class="card-value" id="instanceCount">0</div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Processos</div>
+            <div class="card-value" id="processCount">0</div>
+        </div>
+
+    </div>
+
+    <div class="filters">
+
+        <input
+            type="text"
+            id="searchBox"
+            placeholder="Pesquisar process, plugin, pid ou instance..."
+        >
+
+    </div>
+
+    <div class="table-container">
+
+        <table id="processTable">
+
+            <thead>
+            <tr>
+                <th onclick="sortTable('instance')">Instance ↕</th>
+                <th onclick="sortTable('pid')">PID ↕</th>
+                <th onclick="sortTable('process')">Process ↕</th>
+                <th onclick="sortTable('memory')">Memory MB ↕</th>
+                <th onclick="sortTable('cpu')">CPU ↕</th>
+                <th onclick="sortTable('running')">Running ↕</th>
+            </tr>
+            </thead>
+
+            <tbody></tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<script>
+
+let allRows = [];
+let currentSortField = null;
+let sortAscending = true;
+
+document.getElementById("jsonFile").addEventListener("change", function(event) {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    document.getElementById("fileName").textContent = file.name;
+
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+
+        const data = JSON.parse(e.target.result);
+
+        loadProcesses(data);
+
+    };
+
+    reader.readAsText(file);
+
+});
+
+function loadProcesses(data) {
+
+    allRows = [];
+
+    let totalProcesses = 0;
+
+    const instances = data.instances || [];
+
+    document.getElementById("instanceCount").textContent =
+        instances.length;
+
+    instances.forEach(instance => {
+
+        const instanceName = instance.instanceName;
+
+        const processes =
+            instance.instanceData?.systemStatus?.processes || [];
+
+        processes.forEach(proc => {
+
+            totalProcesses++;
+
+            allRows.push({
+
+                instance: instanceName,
+
+                pid: proc.id || "",
+
+                process: proc.name || "",
+
+                memory: proc.memoryUsage
+                    ? (proc.memoryUsage / 1024 / 1024).toFixed(2)
+                    : "0",
+
+                cpu: proc.cpuUsage || 0,
+
+                running: proc.running || []
+
+            });
+
+        });
+
+    });
+
+    document.getElementById("processCount").textContent =
+        totalProcesses;
+
+    renderTable(allRows);
+
+}
+
+function renderTable(rows) {
+
+    const tbody =
+        document.querySelector("#processTable tbody");
+
+    tbody.innerHTML = "";
+
+    rows.forEach(row => {
+
+        const badges =
+            row.running
+                .map(item =>
+                    `<span class="badge">${item}</span>`
+                )
+                .join("");
+
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+            <td>${row.instance}</td>
+
+            <td class="pid-cell">
+                ${row.pid}
+            </td>
+
+            <td>
+                ${row.process}
+            </td>
+
+            <td class="memory-cell">
+                ${row.memory}
+            </td>
+
+            <td class="cpu-cell">
+                ${row.cpu}
+            </td>
+
+            <td class="running-cell">
+                ${badges}
+            </td>
+        `;
+
+        tbody.appendChild(tr);
+
+    });
+
+}
+
+document
+    .getElementById("searchBox")
+    .addEventListener("keyup", function() {
+
+        const value =
+            this.value.toLowerCase();
+
+        const filtered =
+            allRows.filter(row =>
+                JSON.stringify(row)
+                    .toLowerCase()
+                    .includes(value)
+            );
+
+        renderTable(filtered);
+
+    });
+
+function sortTable(field) {
+
+    if (currentSortField === field) {
+
+        sortAscending = !sortAscending;
+
+    } else {
+
+        currentSortField = field;
+        sortAscending = true;
+
+    }
+
+    allRows.sort((a, b) => {
+
+        let valueA = a[field];
+        let valueB = b[field];
+
+        if (field === "running") {
+
+            valueA = valueA.join(" ");
+            valueB = valueB.join(" ");
+
+        }
+
+        const isNumber =
+            !isNaN(valueA) &&
+            !isNaN(valueB);
+
+        if (isNumber) {
+
+            valueA = Number(valueA);
+            valueB = Number(valueB);
+
+            return sortAscending
+                ? valueA - valueB
+                : valueB - valueA;
+
+        }
+
+        valueA = valueA.toString().toLowerCase();
+        valueB = valueB.toString().toLowerCase();
+
+        return sortAscending
+            ? valueA.localeCompare(valueB)
+            : valueB.localeCompare(valueA);
+
+    });
+
+    renderTable(allRows);
+
+}
+
+document
+    .getElementById("exportBtn")
+    .addEventListener("click", exportCSV);
+
+function exportCSV() {
+
+    if (allRows.length === 0) {
+
+        alert("Nenhum dado carregado.");
+
+        return;
+
+    }
+
+    let csv =
+        "Instance,PID,Process,MemoryMB,CPU,Running\n";
+
+    allRows.forEach(row => {
+
+        const running =
+            row.running.join(" | ");
+
+        csv +=
+            `"${row.instance}",` +
+            `"${row.pid}",` +
+            `"${row.process}",` +
+            `"${row.memory}",` +
+            `"${row.cpu}",` +
+            `"${running}"\n`;
+
+    });
+
+    const blob =
+        new Blob(
+            [csv],
+            {
+                type: "text/csv;charset=utf-8;"
+            }
+        );
+
+    const link =
+        document.createElement("a");
+
+    const url =
+        URL.createObjectURL(blob);
+
+    link.href = url;
+
+    link.download =
+        "NetworkProcesses.csv";
+
+    link.click();
+
+    URL.revokeObjectURL(url);
+
+}
+</script>
+
+</body>
+</html>
